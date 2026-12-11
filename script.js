@@ -70,7 +70,7 @@ function renderCart() {
                 <div>
                     <strong>${esc(product.name)}</strong><br>
                     ${item.quantity} &times; ${formatMoney(line.unitPrice)}
-                    <span class="badge ${line.isBulk ? 'badge-approved' : ''}">${line.isBulk ? 'Bulk' : 'Standard'}</span><br>
+                    <span class="badge ${line.isBulk ? 'badge-bulk' : ''}">${line.isBulk ? 'Bulk' : 'Standard'}</span><br>
                     <button class="link-btn" data-action="remove" data-id="${product.id}">Remove</button>
                 </div>
                 <div>${formatMoney(line.lineTotal)}</div>
