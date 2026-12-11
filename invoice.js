@@ -39,7 +39,7 @@ async function loadInvoice(orderId) {
                             <td>${esc(line.productName)}</td>
                             <td>${line.quantity} &times; ${esc(line.unit)}</td>
                             <td>${formatMoney(line.unitPriceApplied)}</td>
-                            <td><span class="badge ${line.priceType === 'Bulk price' ? 'badge-approved' : ''}">${esc(line.priceType)}</span></td>
+                            <td><span class="badge ${line.priceType === 'Bulk price' ? 'badge-bulk' : ''}">${esc(line.priceType)}</span></td>
                             <td>${formatMoney(line.lineTotal)}</td>
                         </tr>`).join('')}
                 </tbody>
