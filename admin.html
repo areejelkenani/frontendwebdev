@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supplier dashboard | Provisions</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header id="nav" class="navbar"></header>
+
+    <main class="container">
+        <h1 class="page-title">Supplier dashboard</h1>
+        <p class="subtitle">Approve restaurants, manage stock and fulfil orders.</p>
+
+        <div class="tabs" role="tablist">
+            <button class="tab active" data-tab="pending">Pending clients <span id="pendingCount" class="badge badge-count hidden"></span></button>
+            <button class="tab" data-tab="products">Products</button>
+            <button class="tab" data-tab="lowstock">Low stock <span id="lowStockCount" class="badge badge-count hidden"></span></button>
+            <button class="tab" data-tab="orders">Orders</button>
+            <button class="tab" data-tab="users">Users</button>
+            <button class="tab" data-tab="sales">Sales summary</button>
+        </div>
+
+        <section id="tab-pending" class="panel tab-panel"></section>
+        <section id="tab-products" class="panel tab-panel hidden"></section>
+        <section id="tab-lowstock" class="panel tab-panel hidden"></section>
+        <section id="tab-orders" class="panel tab-panel hidden"></section>
+        <section id="tab-users" class="panel tab-panel hidden"></section>
+        <section id="tab-sales" class="panel tab-panel hidden"></section>
+    </main>
+
+    <script src="config.js"></script>
+    <script src="common.js"></script>
+    <script src="admin.js"></script>
+</body>
+</html>
