@@ -142,6 +142,7 @@ input:focus, select:focus { outline: none; border-color: var(--green); box-shado
 .badge-confirmed { background: #d6eaf8; color: #1f618d; }
 .badge-shipped { background: #e8daef; color: #6c3483; }
 .badge-category { background: #f2efe6; color: var(--muted); }
+.badge-bulk { background: #d5f0df; color: #1d6b3d; } /* green, but keeps its own wording */
 .badge-low {
     background: var(--red);
     color: #fff;
