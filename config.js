@@ -1,11 +1,5 @@
-// Use the SAME hostname as the page so the login cookie is sent.
-// Page at http://127.0.0.1:5500  ->  API at http://127.0.0.1:5000
-// Page at http://localhost:5500  ->  API at http://localhost:5000
-const API = `http://${window.location.hostname || '127.0.0.1'}:5000`;
-
-// Escape text before putting it in innerHTML (prevents XSS)
-function esc(value) {
-  const d = document.createElement('div');
-  d.textContent = value ?? '';
-  return d.innerHTML;
-}
+// config.js
+// Address of the Provisions API.
+// The page (port 5500) and the API (port 5000) must use the same host name, 127.0.0.1,
+// so the browser treats them as the same site and sends the SameSite=Strict authToken cookie.
+const API_URL = `http://${window.location.hostname}:5000`;

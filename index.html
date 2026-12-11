@@ -1,69 +1,40 @@
-
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Travel Agency | Explore the World</title>
-
+    <title>Catalog | Provisions</title>
     <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
+    <header id="nav" class="navbar"></header>
 
-    <!-- Navigation -->
-    <nav class="navbar">
-        <h2>Travel<span>Agency</span></h2>
-        <div class="nav-links">
-            <a href="#trips">Explore Trips</a>
-            <a href="login.html">Login</a>
-            <a href="signup.html">Sign Up</a>
-            <a href="home.html">My Account</a>
+    <main class="container">
+        <h1 class="page-title">Wholesale catalog</h1>
+        <p class="subtitle">Buy at or above the bulk quantity to get the lower bulk price on every unit.</p>
+
+        <div id="approvalNotice" class="notice notice-warning hidden">
+            Your account is waiting for the supplier's approval. You can browse the catalog, and you can order once you are approved.
         </div>
-    </nav>
+        <div id="lastViewed" class="notice notice-info hidden"></div>
 
-    <!-- Hero Section -->
-    <header class="hero">
-        <h1>Discover Your Next Adventure</h1>
+        <div class="layout" id="layout">
+            <section>
+                <div id="productGrid" class="product-grid"></div>
+            </section>
 
-        <p>
-            Explore amazing destinations and find your perfect trip.
-        </p>
-
-        <a href="#trips" class="hero-btn">Explore Now</a>
-    </header>
-
-    <!-- Available Trips -->
-    <section id="trips" class="trips-section">
-
-        <h2>Our Available Trips</h2>
-
-        <p class="section-description">
-            Browse our destinations and start planning your next journey.
-        </p>
-
-        <button onclick="getTrips()">View Available Trips</button>
-
-        <!-- Trips will be displayed here -->
-        <div id="result" class="trips-container">
-
-            <p class="placeholder">
-                Click "View Available Trips" to explore our destinations.
-            </p>
-
+            <aside id="cartPanel" class="panel cart">
+                <h2>Your order</h2>
+                <div id="cartLines"><p class="empty">Your cart is empty.</p></div>
+                <div class="cart-total"><span>Total</span><span id="cartTotal">EGP 0.00</span></div>
+                <button id="placeOrderBtn" class="btn btn-block" disabled>Place order</button>
+                <p class="hint">Final prices and stock are checked again by the server when you order.</p>
+            </aside>
         </div>
-
-    </section>
-
-    <!-- Footer -->
-    <footer>
-        <p>&copy; 2026 Travel Agency. All rights reserved.</p>
-    </footer>
+    </main>
 
     <script src="config.js"></script>
+    <script src="common.js"></script>
     <script src="script.js"></script>
-
 </body>
 </html>

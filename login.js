@@ -1,42 +1,36 @@
-document.getElementById("loginForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
+// login.js
+// Sends the email and password to POST /auth/login.
+// On success the server sets the HttpOnly authToken cookie; this page never sees the token.
 
-  const email = document.getElementById("loginEmail").value.trim();
-  const password = document.getElementById("loginPassword").value; // never trim passwords
+const loginForm = document.getElementById('loginForm');
+const message = document.getElementById('message');
+const loginBtn = document.getElementById('loginBtn');
 
-  const emailErr = document.getElementById("loginEmailErr");
-  const passErr = document.getElementById("loginPassErr");
-  let valid = true;
+loginForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    message.textContent = '';
+    message.className = 'form-message';
 
-  if (!email.includes("@")) {
-    emailErr.innerText = "Invalid email format";
-    valid = false;
-  } else emailErr.innerText = "";
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
 
-  if (!password) {
-    passErr.innerText = "Password is required";
-    valid = false;
-  } else passErr.innerText = "";
-
-  if (!valid) return;
-
-  try {
-    const res = await fetch(`${API}/auth/login`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-      body: JSON.stringify({ email, password })
-    });
-
-    const data = await res.json().catch(() => ({}));
-
-    if (res.ok) {
-      window.location.href = "home.html";
-    } else {
-      passErr.innerText = data.message || "Login failed";
+    if (!email || !password) {
+        message.textContent = 'Please enter your email and password';
+        message.classList.add('error');
+        return;
     }
-  } catch (err) {
-    console.error(err);
-    passErr.innerText = "Could not connect to server. Is the backend running?";
-  }
+
+    loginBtn.disabled = true;
+    try {
+        const data = await apiRequest('/auth/login', {
+            method: 'POST',
+            body: { email, password }
+        });
+        window.location.href = homePageFor(data.user);
+    } catch (error) {
+        message.textContent = error.message;
+        message.classList.add('error');
+    } finally {
+        loginBtn.disabled = false;
+    }
 });

@@ -1,53 +1,47 @@
-document.getElementById("signupForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
+// signup.js
+// Registers a new restaurant with POST /auth/register.
+// The account starts as "pending", so no cookie is set and the user is sent to the login page.
+// These checks only help the user; the server repeats every check before saving anything.
 
-  const name = document.getElementById("signupName").value.trim();
-  const email = document.getElementById("signupEmail").value.trim();
-  const password = document.getElementById("signupPassword").value; // never trim passwords
+const signupForm = document.getElementById('signupForm');
+const message = document.getElementById('message');
+const signupBtn = document.getElementById('signupBtn');
 
-  const nameErr = document.getElementById("nameErr");
-  const emailErr = document.getElementById("signupEmailErr");
-  const passErr = document.getElementById("signupPassErr");
-  let valid = true;
+const passwordRule = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/;
 
-  if (name.length < 2) {
-    nameErr.innerText = "Name too short";
-    valid = false;
-  } else nameErr.innerText = "";
+function showMessage(text, type) {
+    message.textContent = text;
+    message.className = `form-message ${type}`;
+}
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    emailErr.innerText = "Invalid email";
-    valid = false;
-  } else emailErr.innerText = "";
+signupForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
 
-  // Same rule as the backend: 8+ chars, upper, lower, number, special
-  const strong = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/;
-  if (!strong.test(password)) {
-    passErr.innerText = "8+ chars with upper, lower, number and special character";
-    valid = false;
-  } else passErr.innerText = "";
+    const body = {
+        businessName: document.getElementById('businessName').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        password: document.getElementById('password').value,
+        phone: document.getElementById('phone').value.trim(),
+        address: document.getElementById('address').value.trim()
+    };
 
-  if (!valid) return;
-
-  try {
-    const res = await fetch(`${API}/auth/register`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-      // backend expects "username", not "name"
-      body: JSON.stringify({ username: name, email, password })
-    });
-
-    const data = await res.json().catch(() => ({}));
-
-    if (res.ok) {
-      // backend already set the login cookie
-      window.location.href = "home.html";
-    } else {
-      passErr.innerText = data.message || "Signup failed";
+    if (!body.businessName || !body.email || !body.password) {
+        showMessage('Restaurant name, email and password are required', 'error');
+        return;
     }
-  } catch (err) {
-    console.error(err);
-    passErr.innerText = "Could not connect to server. Is the backend running?";
-  }
+    if (!passwordRule.test(body.password)) {
+        showMessage('Password needs 8+ characters with upper case, lower case, a number and a symbol', 'error');
+        return;
+    }
+
+    signupBtn.disabled = true;
+    try {
+        const data = await apiRequest('/auth/register', { method: 'POST', body });
+        showMessage(`${data.message}. Taking you to the login page...`, 'success');
+        signupForm.reset();
+        setTimeout(() => { window.location.href = 'login.html'; }, 2500);
+    } catch (error) {
+        showMessage(error.message, 'error');
+        signupBtn.disabled = false;
+    }
 });
