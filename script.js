@@ -34,22 +34,29 @@ function renderProducts() {
         return;
     }
 
-    productGrid.innerHTML = products.map((product) => `
-        <article class="product-card">
+    // Staggered fade-in: each card starts 0.06s after the one before it (the 7th card onwards waits 0.36s)
+    productGrid.innerHTML = products.map((product, index) => `
+        <article class="product-card" style="animation-delay: ${index < 6 ? (index * 0.06).toFixed(2) : '0.36'}s">
             ${product.category ? `<span class="badge badge-category">${esc(product.category)}</span>` : ''}
             <h3>${esc(product.name)}</h3>
             <div class="price">${formatMoney(product.unitPrice)} <small>per ${esc(product.unit)}</small></div>
             <div class="bulk-note">Bulk: ${formatMoney(product.bulkUnitPrice)} each from ${product.bulkTierQty} units</div>
             <div class="meta">Minimum order: ${product.minOrderQty} &middot; ${stockBadge(product)}</div>
-            <button class="btn btn-light btn-small" data-action="details" data-id="${product.id}">View details</button>
+            <button class="btn btn-light btn-small" id="details-${product.id}">View details</button>
             ${canOrder() ? `
             <div class="add-row">
                 <input type="number" id="qty-${product.id}" min="${product.minOrderQty}" step="1"
                        value="${product.minOrderQty}" aria-label="Quantity for ${esc(product.name)}">
-                <button class="btn btn-small" data-action="add" data-id="${product.id}"
+                <button class="btn btn-small" id="add-${product.id}"
                         ${product.stockQty < product.minOrderQty ? 'disabled' : ''}>Add to order</button>
             </div>` : ''}
         </article>`).join('');
+
+    // The buttons now exist in the page, so connect each one to its product
+    for (const product of products) {
+        onClick(`details-${product.id}`, () => showDetails(product.id));
+        onClick(`add-${product.id}`, () => addToCart(product.id));
+    }
 }
 
 function renderCart() {
@@ -71,7 +78,7 @@ function renderCart() {
                     <strong>${esc(product.name)}</strong><br>
                     ${item.quantity} &times; ${formatMoney(line.unitPrice)}
                     <span class="badge ${line.isBulk ? 'badge-bulk' : ''}">${line.isBulk ? 'Bulk' : 'Standard'}</span><br>
-                    <button class="link-btn" data-action="remove" data-id="${product.id}">Remove</button>
+                    <button class="link-btn" id="remove-${product.id}">Remove</button>
                 </div>
                 <div>${formatMoney(line.lineTotal)}</div>
             </div>`;
@@ -79,6 +86,19 @@ function renderCart() {
 
     cartTotal.textContent = formatMoney(totalCents / 100);
     placeOrderBtn.disabled = !canOrder();
+
+    for (const item of cart) {
+        onClick(`remove-${item.productId}`, () => removeFromCart(item.productId));
+    }
+}
+
+// Removes one product from the cart (findIndex + splice, as in the Lecture 8 CRUD example)
+function removeFromCart(productId) {
+    const index = cart.findIndex((item) => item.productId === productId);
+    if (index >= 0) {
+        cart.splice(index, 1);
+    }
+    renderCart();
 }
 
 function addToCart(productId) {
@@ -143,7 +163,8 @@ async function loadLastViewed() {
     try {
         const { product } = await apiRequest('/products/last-viewed');
         box.innerHTML = `You last viewed <strong>${esc(product.name)}</strong>.
-            <button class="link-btn" data-action="details" data-id="${product.id}">View again</button>`;
+            <button class="link-btn" id="lastViewedBtn">View again</button>`;
+        onClick('lastViewedBtn', () => showDetails(product.id));
         box.classList.remove('hidden');
     } catch (error) {
         box.classList.add('hidden'); // 404 simply means nothing viewed yet
@@ -161,20 +182,6 @@ async function loadProducts() {
         productGrid.innerHTML = `<p class="empty">${esc(error.message)}</p>`;
     }
 }
-
-// One click listener for the whole page (event delegation): buttons say what they do in data-action
-document.addEventListener('click', (event) => {
-    const button = event.target.closest('[data-action]');
-    if (!button) return;
-    const productId = Number(button.dataset.id);
-
-    if (button.dataset.action === 'add') addToCart(productId);
-    if (button.dataset.action === 'details') showDetails(productId);
-    if (button.dataset.action === 'remove') {
-        cart = cart.filter((item) => item.productId !== productId);
-        renderCart();
-    }
-});
 
 placeOrderBtn.addEventListener('click', placeOrder);
 
