@@ -22,6 +22,15 @@ function formatDate(value) {
     return new Date(value).toLocaleString();
 }
 
+// Connects a click on one element (found by its id) to a function.
+// If the element is not on the page (for example a button this user does not see), nothing happens.
+function onClick(elementId, handler) {
+    const element = document.getElementById(elementId);
+    if (element) {
+        element.addEventListener('click', handler);
+    }
+}
+
 // Every request to the API goes through here.
 // credentials: 'include' tells the browser to send the HttpOnly authToken cookie.
 // The page never reads or stores the token itself.

@@ -23,7 +23,11 @@ function panel(name) {
 function setCount(elementId, count) {
     const badge = document.getElementById(elementId);
     badge.textContent = count;
-    badge.classList.toggle('hidden', count === 0);
+    if (count === 0) {
+        badge.classList.add('hidden');
+    } else {
+        badge.classList.remove('hidden');
+    }
 }
 
 // ---------- Tabs ----------
@@ -37,19 +41,26 @@ const loaders = {
     sales: loadSales
 };
 
+const TAB_NAMES = ['pending', 'products', 'lowstock', 'orders', 'users', 'sales'];
+
+// Highlights the chosen tab button, shows its panel, hides the others, then loads its data
 function showTab(name) {
-    document.querySelectorAll('.tab').forEach((tab) => {
-        tab.classList.toggle('active', tab.dataset.tab === name);
-    });
-    document.querySelectorAll('.tab-panel').forEach((section) => {
-        section.classList.toggle('hidden', section.id !== `tab-${name}`);
-    });
+    for (const tabName of TAB_NAMES) {
+        const button = document.getElementById(`btn-${tabName}`);
+        if (tabName === name) {
+            button.classList.add('active');
+            panel(tabName).classList.remove('hidden');
+        } else {
+            button.classList.remove('active');
+            panel(tabName).classList.add('hidden');
+        }
+    }
     loaders[name]();
 }
 
-document.querySelectorAll('.tab').forEach((tab) => {
-    tab.addEventListener('click', () => showTab(tab.dataset.tab));
-});
+for (const tabName of TAB_NAMES) {
+    onClick(`btn-${tabName}`, () => showTab(tabName));
+}
 
 // ---------- Pending clients (UC03) ----------
 
@@ -76,12 +87,17 @@ async function loadPending() {
                             <td>${esc(user.address || '-')}</td>
                             <td>${formatDate(user.createdAt)}</td>
                             <td class="actions">
-                                <button class="btn btn-small" data-approve="${user.id}" data-status="approved">Approve</button>
-                                <button class="btn btn-small btn-danger" data-approve="${user.id}" data-status="rejected">Reject</button>
+                                <button class="btn btn-small" id="approve-${user.id}">Approve</button>
+                                <button class="btn btn-small btn-danger" id="reject-${user.id}">Reject</button>
                             </td>
                         </tr>`).join('')}
                 </tbody>
             </table>`;
+
+        for (const user of pending) {
+            onClick(`approve-${user.id}`, () => decideClient(user.id, 'approved'));
+            onClick(`reject-${user.id}`, () => decideClient(user.id, 'rejected'));
+        }
     } catch (error) {
         box.innerHTML = `<p class="empty">${esc(error.message)}</p>`;
     }
@@ -109,7 +125,7 @@ async function loadProducts() {
         box.innerHTML = `
             <div class="toolbar">
                 <h2>Products</h2>
-                <button class="btn" data-product-form="new">Add product</button>
+                <button class="btn" id="addProductBtn">Add product</button>
             </div>
             ${products.length === 0 ? '<p class="empty">No products yet.</p>' : `
             <table>
@@ -124,12 +140,18 @@ async function loadProducts() {
                             <td>${formatMoney(product.bulkUnitPrice)} from ${product.bulkTierQty}</td>
                             <td>${product.stockQty} ${product.isLowStock ? '<span class="badge badge-low">Low</span>' : ''}</td>
                             <td class="actions">
-                                <button class="btn btn-small btn-light" data-product-form="${product.id}">Edit</button>
-                                <button class="btn btn-small btn-danger" data-delete-product="${product.id}">Delete</button>
+                                <button class="btn btn-small btn-light" id="edit-product-${product.id}">Edit</button>
+                                <button class="btn btn-small btn-danger" id="delete-product-${product.id}">Delete</button>
                             </td>
                         </tr>`).join('')}
                 </tbody>
             </table>`}`;
+
+        onClick('addProductBtn', () => openProductForm(null));
+        for (const product of products) {
+            onClick(`edit-product-${product.id}`, () => openProductForm(product));
+            onClick(`delete-product-${product.id}`, () => deleteProduct(product.id));
+        }
     } catch (error) {
         box.innerHTML = `<p class="empty">${esc(error.message)}</p>`;
     }
@@ -227,10 +249,15 @@ async function loadLowStock() {
                             <td>${esc(product.name)}</td>
                             <td><span class="badge badge-low">${product.stockQty} ${esc(product.unit)}</span></td>
                             <td>${product.lowStockThreshold}</td>
-                            <td><button class="btn btn-small btn-light" data-restock="${product.id}">Restock</button></td>
+                            <td><button class="btn btn-small btn-light" id="restock-${product.id}">Restock</button></td>
                         </tr>`).join('')}
                 </tbody>
             </table>`;
+
+        // Restock opens the product form with the latest details, so the admin can raise the stock
+        for (const product of lowStock) {
+            onClick(`restock-${product.id}`, () => openProductForm(product));
+        }
     } catch (error) {
         box.innerHTML = `<p class="empty">${esc(error.message)}</p>`;
     }
@@ -263,13 +290,20 @@ async function loadOrders() {
                             <td class="actions">
                                 ${next.length === 0 ? '<span class="meta">Final</span>' : next.map((status) => `
                                     <button class="btn btn-small ${status === 'cancelled' ? 'btn-danger' : ''}"
-                                            data-order-status="${order.id}" data-status="${status}">${status}</button>`).join('')}
+                                            id="status-${order.id}-${status}">${status}</button>`).join('')}
                             </td>
                             <td><a href="invoice.html?id=${order.id}">Invoice</a></td>
                         </tr>`;
                     }).join('')}
                 </tbody>
             </table>`;
+
+        // One button for each status the order can move to next
+        for (const order of orders) {
+            for (const status of NEXT_STATUSES[order.status]) {
+                onClick(`status-${order.id}-${status}`, () => changeOrderStatus(order.id, status));
+            }
+        }
     } catch (error) {
         box.innerHTML = `<p class="empty">${esc(error.message)}</p>`;
     }
@@ -299,7 +333,7 @@ async function loadUsers() {
         box.innerHTML = `
             <div class="toolbar">
                 <h2>Users</h2>
-                <button class="btn" data-user-form="new">Add user</button>
+                <button class="btn" id="addUserBtn">Add user</button>
             </div>
             <table>
                 <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Phone</th><th></th></tr></thead>
@@ -312,12 +346,18 @@ async function loadUsers() {
                             <td><span class="badge badge-${esc(user.approvalStatus)}">${esc(user.approvalStatus)}</span></td>
                             <td>${esc(user.phone || '-')}</td>
                             <td class="actions">
-                                <button class="btn btn-small btn-light" data-user-form="${user.id}">Edit</button>
-                                ${user.id === currentUser.id ? '' : `<button class="btn btn-small btn-danger" data-delete-user="${user.id}">Delete</button>`}
+                                <button class="btn btn-small btn-light" id="edit-user-${user.id}">Edit</button>
+                                ${user.id === currentUser.id ? '' : `<button class="btn btn-small btn-danger" id="delete-user-${user.id}">Delete</button>`}
                             </td>
                         </tr>`).join('')}
                 </tbody>
             </table>`;
+
+        onClick('addUserBtn', () => openUserForm(null));
+        for (const user of users) {
+            onClick(`edit-user-${user.id}`, () => openUserForm(user));
+            onClick(`delete-user-${user.id}`, () => deleteUser(user.id)); // no button for your own account
+        }
     } catch (error) {
         box.innerHTML = `<p class="empty">${esc(error.message)}</p>`;
     }
@@ -414,28 +454,6 @@ async function loadSales() {
         box.innerHTML = `<p class="empty">${esc(error.message)}</p>`;
     }
 }
-
-// ---------- One click listener for every button (event delegation) ----------
-
-document.addEventListener('click', (event) => {
-    const button = event.target.closest('button');
-    if (!button) return;
-    const data = button.dataset;
-
-    if (data.approve) decideClient(Number(data.approve), data.status);
-    if (data.productForm) {
-        openProductForm(data.productForm === 'new' ? null : products.find((p) => p.id === Number(data.productForm)));
-    }
-    if (data.restock) {
-        apiRequest(`/products/${data.restock}`).then(({ product }) => openProductForm(product));
-    }
-    if (data.deleteProduct) deleteProduct(Number(data.deleteProduct));
-    if (data.orderStatus) changeOrderStatus(Number(data.orderStatus), data.status);
-    if (data.userForm) {
-        openUserForm(data.userForm === 'new' ? null : users.find((u) => u.id === Number(data.userForm)));
-    }
-    if (data.deleteUser) deleteUser(Number(data.deleteUser));
-});
 
 async function init() {
     currentUser = await loadCurrentUser('admin');
